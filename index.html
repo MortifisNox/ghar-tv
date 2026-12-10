@@ -89,10 +89,10 @@
   var T = {
     loading: "લોડ થાય છે…",
     reconnect: "ફરી જોડાઈ રહ્યું છે…",
-    notNowTv: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે P ▲ દબાવો.",
+    notNowTv: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે ચેનલ ▲ બટન દબાવો.",
     notNowTouch: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે “આગળની ▶” દબાવો.",
     noList: "ચેનલ યાદી ખૂલી નહીં.\nઇન્ટરનેટ ચાલુ છે કે નહીં તે જુઓ.",
-    hintTv: "<span>નંબર દબાવો = ચેનલ</span><span>P ▲▼ = ચેનલ બદલો</span><span>OK = જુઓ</span><span>↩ પાછળ = યાદી બંધ</span>" +
+    hintTv: "<span>નંબર દબાવો = ચેનલ</span><span>ચેનલ ▲▼ બટન = ચેનલ બદલો</span><span>ગોળ બટન = જુઓ</span><span>↩ પાછળ = યાદી બંધ</span>" +
             "<span><i style='background:#e74c3c'></i>ભક્તિ</span><span><i style='background:#2ecc71'></i>ગુજરાતી સમાચાર</span><span><i style='background:#f1c40f'></i>હિન્દી સમાચાર</span><span><i style='background:#3498db'></i>યાદી</span>",
     hintTouch: "<span>ચેનલ પર સ્પર્શ કરો = જુઓ</span><span>ચિત્ર પર સ્પર્શ = બટન દેખાશે</span><span>ડાબે/જમણે સરકાવો = ચેનલ બદલો</span>"
   };
@@ -106,7 +106,7 @@
 
   document.body.className = TOUCH ? "touch" : "tv";
   if (TOUCH) $("close").style.display = "inline-block";
-  else unmuteBtn.textContent = "🔊 અવાજ માટે OK દબાવો";
+  else unmuteBtn.textContent = "🔊 અવાજ માટે ગોળ બટન દબાવો";
   $("hint").innerHTML = TOUCH ? T.hintTouch : T.hintTv;
 
   function log(msg) {
