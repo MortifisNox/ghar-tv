@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ઘર ટીવી">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>ઘર ટીવી</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@500;700&display=swap">
 <style>
@@ -12,6 +19,10 @@
   body.tv { cursor:none; }
   #video, #yt { position:fixed; left:0; top:0; width:100%; height:100%; border:0; background:#000; }
   #yt { display:none; }
+  #video { object-fit:contain; }
+  body.fill #video { object-fit:cover; }
+  #rotate { display:none; text-align:center; color:#ddd; font-size:15px; margin-top:10px; }
+  @media (orientation: portrait) { body.touch #rotate { display:block; } }
   #banner { position:fixed; left:4vw; bottom:7vh; padding:1.6vmin 3vmin; background:rgba(0,0,0,.8);
     border-left:1.4vmin solid #f5a623; border-radius:1.2vmin; font-size:max(20px,6vmin); font-weight:700; display:none; line-height:1.25; }
   #banner .num { color:#f5a623; margin-right:.35em; }
@@ -24,7 +35,7 @@
 
   /* Channel list */
   #list { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(8,8,14,.96); display:none; box-sizing:border-box;
-    padding:4vh 4vw 0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    padding:calc(4vh + env(safe-area-inset-top,0px)) calc(4vw + env(safe-area-inset-right,0px)) 0 calc(4vw + env(safe-area-inset-left,0px)); overflow-y:auto; -webkit-overflow-scrolling:touch; }
   #list .head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5vh; }
   #list h1 { margin:0; font-size:max(24px,5vmin); color:#f5a623; }
   #close { display:none; border:0; background:#333; color:#fff; font:700 18px "Noto Sans Gujarati",sans-serif; border-radius:999px; padding:8px 18px; }
@@ -42,7 +53,7 @@
   #list .hint i { display:inline-block; width:.9em; height:.9em; border-radius:50%; vertical-align:-1px; margin-right:.25em; }
 
   /* Touch controls (phone) */
-  #ctrl { position:fixed; left:0; right:0; bottom:0; display:none; padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));
+  #ctrl { position:fixed; left:0; right:0; bottom:0; display:none; padding:14px calc(12px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));
     background:linear-gradient(transparent, rgba(0,0,0,.85) 40%); }
   #ctrl .row { display:flex; gap:10px; justify-content:center; }
   #ctrl button { flex:1; max-width:160px; border:0; border-radius:14px; padding:12px 6px; background:rgba(255,255,255,.16); color:#fff;
@@ -62,11 +73,11 @@
 <div id="status"></div>
 <button id="unmute">🔊 અવાજ માટે સ્પર્શ કરો</button>
 <div id="ctrl"><div class="row">
-  <button id="bPrev">◀ પાછળની</button>
+  <button id="bPrev">◀ પાછળ</button>
   <button id="bList" class="main">☰ યાદી</button>
-  <button id="bNext">આગળની ▶</button>
+  <button id="bNext">આગળ ▶</button>
   <button id="bFull">⛶ મોટું</button>
-</div></div>
+</div><div id="rotate">📱↻ મોટું જોવા ફોન આડો કરો</div></div>
 <div id="list">
   <div class="head"><h1>ચેનલ યાદી</h1><button id="close">✕ બંધ</button></div>
   <div id="groups"></div>
@@ -80,6 +91,7 @@
   "use strict";
   var DEBUG = /[?&]debug/.test(location.search);
   var IS_TV = /Web0S|webOS|SmartTV|NetCast|SMART-TV|Tizen/i.test(navigator.userAgent);
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var TOUCH = /[?&]touch/.test(location.search) || (!IS_TV && (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)));
   var GROUPS = [
     { name: "ભક્તિ", color: "#e74c3c", from: 1, to: 10 },
@@ -90,7 +102,7 @@
     loading: "લોડ થાય છે…",
     reconnect: "ફરી જોડાઈ રહ્યું છે…",
     notNowTv: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે ચેનલ ▲ બટન દબાવો.",
-    notNowTouch: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે “આગળની ▶” દબાવો.",
+    notNowTouch: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે “આગળ ▶” દબાવો.",
     noList: "ચેનલ યાદી ખૂલી નહીં.\nઇન્ટરનેટ ચાલુ છે કે નહીં તે જુઓ.",
     hintTv: "<span>નંબર દબાવો = ચેનલ</span><span>ચેનલ ▲▼ બટન = ચેનલ બદલો</span><span>ગોળ બટન = જુઓ</span><span>↩ પાછળ = યાદી બંધ</span>" +
             "<span><i style='background:#e74c3c'></i>ભક્તિ</span><span><i style='background:#2ecc71'></i>ગુજરાતી સમાચાર</span><span><i style='background:#f1c40f'></i>હિન્દી સમાચાર</span><span><i style='background:#3498db'></i>યાદી</span>",
@@ -105,6 +117,7 @@
   var sources = [], srcIdx = 0, playedOk = false, revives = 0, token = 0;
 
   document.body.className = TOUCH ? "touch" : "tv";
+  if (TOUCH && IOS && load("fill") === "1") document.body.classList.add("fill");
   if (TOUCH) $("close").style.display = "inline-block";
   else unmuteBtn.textContent = "🔊 અવાજ માટે ગોળ બટન દબાવો";
   $("hint").innerHTML = TOUCH ? T.hintTouch : T.hintTv;
@@ -144,8 +157,13 @@
     var list = [], hasHls = !!(window.Hls && Hls.isSupported());
     var native = !!video.canPlayType("application/vnd.apple.mpegurl");
     var links = [ch.stream]; if (ch.backup) links.push(ch.backup);
-    for (var i = 0; i < links.length; i++) if (hasHls) list.push({ kind: "hls", url: links[i] });
-    for (var j = 0; j < links.length; j++) if (native) list.push({ kind: "native", url: links[j] });
+    if (IOS && native) {
+      for (var a = 0; a < links.length; a++) list.push({ kind: "native", url: links[a] });
+      for (var b = 0; b < links.length; b++) if (hasHls) list.push({ kind: "hls", url: links[b] });
+    } else {
+      for (var i = 0; i < links.length; i++) if (hasHls) list.push({ kind: "hls", url: links[i] });
+      for (var j = 0; j < links.length; j++) if (native) list.push({ kind: "native", url: links[j] });
+    }
     if (ch.yt) list.push({ kind: "yt", url: ch.yt });
     return list;
   }
@@ -288,15 +306,27 @@
   tap("bPrev", function () { step(-1); });
   tap("bNext", function () { step(1); });
   tap("bList", function () { openList(); });
+  // Full screen: real full screen where the browser allows it (Android); on iPhone, zoom the picture to fill the screen.
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || /\bfill\b/.test(document.body.className); }
+  function setFullLabel() { $("bFull").textContent = isFull() ? "⛶ નાનું" : "⛶ મોટું"; }
   tap("bFull", function () {
     var d = document.documentElement;
+    var canFs = !IOS && (d.requestFullscreen || d.webkitRequestFullscreen);
     try {
-      if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
-      else if (d.requestFullscreen) { d.requestFullscreen(); }
-      else if (d.webkitRequestFullscreen) { d.webkitRequestFullscreen(); }
-      else if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); }
+      if (canFs) {
+        if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); document.body.classList.remove("fill"); }
+        else {
+          var r = d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen();
+          if (r && r.then) r.then(function () { try { screen.orientation.lock("landscape").catch(function () {}); } catch (e) {} setFullLabel(); }).catch(function () {});
+        }
+      } else {
+        document.body.classList.toggle("fill");
+        store("fill", /\bfill\b/.test(document.body.className) ? "1" : "");
+      }
     } catch (e) {}
+    setTimeout(setFullLabel, 300);
   });
+  document.addEventListener("fullscreenchange", setFullLabel);
   unmuteBtn.addEventListener("click", function (e) { e.stopPropagation(); unmute(); });
 
   document.addEventListener("click", function () {
@@ -370,7 +400,7 @@
   // ---- Start: load the newest channel list, then resume the last channel ----
   function start() {
     if (!window.CHANNELS || !CHANNELS.length) { showStatus(T.noList); setTimeout(function () { location.reload(); }, 30000); return; }
-    buildList();
+    buildList(); setFullLabel();
     var i = indexOfNum(parseInt(load("lastChannel"), 10));
     log("start touch=" + TOUCH + " ua=" + navigator.userAgent);
     play(i >= 0 ? i : 0);
