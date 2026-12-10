@@ -2,41 +2,76 @@
 <html lang="gu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ghar TV</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans:wght@500;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>ઘર ટીવી</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@500;700&display=swap">
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000; color:#fff;
-    font-family:"Noto Sans","Noto Sans Gujarati","Noto Sans Devanagari",sans-serif; cursor:none; }
+    font-family:"Noto Sans Gujarati","Shruti",sans-serif; -webkit-tap-highlight-color:transparent; }
+  body.tv { cursor:none; }
   #video, #yt { position:fixed; left:0; top:0; width:100%; height:100%; border:0; background:#000; }
   #yt { display:none; }
-  #banner { position:fixed; left:4vw; bottom:6vh; padding:2vh 3vw; background:rgba(0,0,0,.78);
-    border-left:1.2vw solid #f5a623; border-radius:1vw; font-size:5vh; font-weight:700; display:none; }
-  #banner .loc { font-size:3.6vh; font-weight:500; opacity:.85; margin-top:.5vh; }
-  #digits { position:fixed; right:4vw; top:5vh; padding:1vh 2.5vw; background:rgba(0,0,0,.8); border-radius:1vw;
-    font-size:9vh; font-weight:700; color:#f5a623; display:none; }
-  #status { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%); font-size:4.5vh; text-align:center;
-    background:rgba(0,0,0,.7); padding:2vh 3vw; border-radius:1vw; display:none; }
-  #list { position:fixed; inset:0; left:0; top:0; right:0; bottom:0; background:rgba(8,8,14,.94); display:none; padding:4vh 4vw; box-sizing:border-box; }
-  #list h1 { margin:0 0 2vh; font-size:4.5vh; color:#f5a623; }
-  #grid { display:flex; flex-wrap:wrap; }
-  .item { width:31%; margin:0 1% 1.4vh 0; padding:1vh 1vw; box-sizing:border-box; border-radius:.8vw; font-size:3.2vh;
-    background:rgba(255,255,255,.07); display:flex; align-items:center; }
-  .item b { color:#f5a623; width:3.2em; display:inline-block; }
+  #banner { position:fixed; left:4vw; bottom:7vh; padding:1.6vmin 3vmin; background:rgba(0,0,0,.8);
+    border-left:1.4vmin solid #f5a623; border-radius:1.2vmin; font-size:max(20px,6vmin); font-weight:700; display:none; line-height:1.25; }
+  #banner .num { color:#f5a623; margin-right:.35em; }
+  #digits { position:fixed; right:4vw; top:5vh; padding:1vmin 3vmin; background:rgba(0,0,0,.8); border-radius:1.2vmin;
+    font-size:max(36px,12vmin); font-weight:700; color:#f5a623; display:none; }
+  #status { position:fixed; left:50%; top:42%; transform:translate(-50%,-50%); font-size:max(18px,5vmin); text-align:center; line-height:1.4;
+    background:rgba(0,0,0,.75); padding:2vmin 4vmin; border-radius:1.2vmin; display:none; width:max-content; max-width:86vw; }
+  #unmute { position:fixed; left:50%; top:62%; transform:translateX(-50%); display:none; border:0; border-radius:999px;
+    background:#f5a623; color:#000; font:700 20px "Noto Sans Gujarati",sans-serif; padding:12px 24px; white-space:nowrap; }
+
+  /* Channel list */
+  #list { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(8,8,14,.96); display:none; box-sizing:border-box;
+    padding:4vh 4vw 0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #list .head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5vh; }
+  #list h1 { margin:0; font-size:max(24px,5vmin); color:#f5a623; }
+  #close { display:none; border:0; background:#333; color:#fff; font:700 18px "Noto Sans Gujarati",sans-serif; border-radius:999px; padding:8px 18px; }
+  .grp { margin:1.5vh 0 .8vh; font-size:max(17px,3.2vmin); font-weight:700; display:flex; align-items:center; }
+  .grp i { display:inline-block; width:1em; height:1em; border-radius:50%; margin-right:.4em; }
+  .grid { display:flex; flex-wrap:wrap; }
+  .item { width:24%; margin:0 1% 1.2vh 0; padding:1.1vmin 1.4vmin; box-sizing:border-box; border-radius:1vmin; font-size:max(17px,3.4vmin);
+    background:rgba(255,255,255,.08); display:flex; align-items:center; font-weight:700; }
+  .item b { color:#f5a623; min-width:2.2em; display:inline-block; }
   .item.sel { background:#f5a623; color:#000; }
   .item.sel b { color:#000; }
-  #list .hint { position:absolute; bottom:3vh; left:4vw; font-size:2.8vh; opacity:.7; }
-  #debug { position:fixed; right:1vw; bottom:1vh; font-size:1.8vh; opacity:.55; font-family:monospace; display:none; }
+  .item.now { box-shadow:inset 0 0 0 3px #f5a623; }
+  #list .hint { font-size:max(15px,2.7vmin); opacity:.8; padding:1.5vh 0 3vh; line-height:1.6; }
+  #list .hint span { display:inline-block; margin-right:1.2em; }
+  #list .hint i { display:inline-block; width:.9em; height:.9em; border-radius:50%; vertical-align:-1px; margin-right:.25em; }
+
+  /* Touch controls (phone) */
+  #ctrl { position:fixed; left:0; right:0; bottom:0; display:none; padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(transparent, rgba(0,0,0,.85) 40%); }
+  #ctrl .row { display:flex; gap:10px; justify-content:center; }
+  #ctrl button { flex:1; max-width:160px; border:0; border-radius:14px; padding:12px 6px; background:rgba(255,255,255,.16); color:#fff;
+    font:700 17px "Noto Sans Gujarati",sans-serif; }
+  #ctrl button.main { background:#f5a623; color:#000; }
+  #debug { position:fixed; right:1vw; bottom:1vh; font-size:12px; opacity:.55; font-family:monospace; display:none; }
+
+  @media (max-width: 900px) { .item { width:32%; } }
+  @media (max-width: 600px) { .item { width:49%; } #list { padding:16px 14px 0; } #banner { left:12px; right:12px; bottom:110px; } }
 </style>
 </head>
 <body>
-<video id="video" autoplay playsinline></video>
+<video id="video" autoplay playsinline webkit-playsinline></video>
 <iframe id="yt" allow="autoplay; fullscreen"></iframe>
 <div id="banner"></div>
 <div id="digits"></div>
 <div id="status"></div>
-<div id="list"><h1>ચેનલ યાદી · Channels</h1><div id="grid"></div>
-  <div class="hint">Number = channel · P ▲▼ = change · OK = play · Back = close · <span style="color:#e74c3c">●</span> Bhakti <span style="color:#2ecc71">●</span> ગુજરાતી સમાચાર <span style="color:#f1c40f">●</span> हिंदी समाचार</div></div>
+<button id="unmute">🔊 અવાજ માટે સ્પર્શ કરો</button>
+<div id="ctrl"><div class="row">
+  <button id="bPrev">◀ પાછળની</button>
+  <button id="bList" class="main">☰ યાદી</button>
+  <button id="bNext">આગળની ▶</button>
+  <button id="bFull">⛶ મોટું</button>
+</div></div>
+<div id="list">
+  <div class="head"><h1>ચેનલ યાદી</h1><button id="close">✕ બંધ</button></div>
+  <div id="groups"></div>
+  <div class="hint" id="hint"></div>
+</div>
 <div id="debug"></div>
 
 <script src="hls.min.js"></script>
@@ -44,17 +79,35 @@
 (function () {
   "use strict";
   var DEBUG = /[?&]debug/.test(location.search);
-  var video = document.getElementById("video");
-  var yt = document.getElementById("yt");
-  var banner = document.getElementById("banner");
-  var digitsEl = document.getElementById("digits");
-  var statusEl = document.getElementById("status");
-  var listEl = document.getElementById("list");
-  var gridEl = document.getElementById("grid");
-  var debugEl = document.getElementById("debug");
+  var IS_TV = /Web0S|webOS|SmartTV|NetCast|SMART-TV|Tizen/i.test(navigator.userAgent);
+  var TOUCH = /[?&]touch/.test(location.search) || (!IS_TV && (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)));
+  var GROUPS = [
+    { name: "ભક્તિ", color: "#e74c3c", from: 1, to: 10 },
+    { name: "ગુજરાતી સમાચાર", color: "#2ecc71", from: 11, to: 18 },
+    { name: "હિન્દી સમાચાર", color: "#f1c40f", from: 19, to: 99 }
+  ];
+  var T = {
+    loading: "લોડ થાય છે…",
+    reconnect: "ફરી જોડાઈ રહ્યું છે…",
+    notNowTv: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે P ▲ દબાવો.",
+    notNowTouch: "આ ચેનલ હાલ ચાલતી નથી.\nબીજી ચેનલ માટે “આગળની ▶” દબાવો.",
+    noList: "ચેનલ યાદી ખૂલી નહીં.\nઇન્ટરનેટ ચાલુ છે કે નહીં તે જુઓ.",
+    hintTv: "<span>નંબર દબાવો = ચેનલ</span><span>P ▲▼ = ચેનલ બદલો</span><span>OK = જુઓ</span><span>↩ પાછળ = યાદી બંધ</span>" +
+            "<span><i style='background:#e74c3c'></i>ભક્તિ</span><span><i style='background:#2ecc71'></i>ગુજરાતી સમાચાર</span><span><i style='background:#f1c40f'></i>હિન્દી સમાચાર</span><span><i style='background:#3498db'></i>યાદી</span>",
+    hintTouch: "<span>ચેનલ પર સ્પર્શ કરો = જુઓ</span><span>ચિત્ર પર સ્પર્શ = બટન દેખાશે</span><span>ડાબે/જમણે સરકાવો = ચેનલ બદલો</span>"
+  };
 
-  var hls = null, current = 0, listSel = 0, digitBuf = "", digitTimer = null, bannerTimer = null, stallTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $("video"), yt = $("yt"), banner = $("banner"), digitsEl = $("digits"), statusEl = $("status");
+  var listEl = $("list"), groupsEl = $("groups"), debugEl = $("debug"), ctrl = $("ctrl"), unmuteBtn = $("unmute");
+
+  var hls = null, current = 0, listSel = 0, digitBuf = "", digitTimer = null, bannerTimer = null, stallTimer = null, ctrlTimer = null;
   var sources = [], srcIdx = 0, playedOk = false, revives = 0, token = 0;
+
+  document.body.className = TOUCH ? "touch" : "tv";
+  if (TOUCH) $("close").style.display = "inline-block";
+  else unmuteBtn.textContent = "🔊 અવાજ માટે OK દબાવો";
+  $("hint").innerHTML = TOUCH ? T.hintTouch : T.hintTv;
 
   function log(msg) {
     if (!DEBUG) return;
@@ -64,15 +117,19 @@
   }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
   function indexOfNum(n) { for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].num === n) return i; return -1; }
 
   function showBanner(ch, ms) {
-    banner.innerHTML = "<div>" + ch.num + " · " + ch.name + "</div><div class='loc'>" + ch.local + "</div>";
+    banner.innerHTML = "<span class='num'>" + ch.num + "</span>" + esc(ch.local);
     banner.style.display = "block";
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { banner.style.display = "none"; }, ms || 4000);
   }
-  function showStatus(text) { statusEl.textContent = text; statusEl.style.display = text ? "block" : "none"; }
+  function showStatus(text) {
+    statusEl.innerHTML = text ? esc(text).replace(/\n/g, "<br>") : "";
+    statusEl.style.display = text ? "block" : "none";
+  }
 
   function stopAll() {
     clearTimeout(stallTimer);
@@ -83,7 +140,6 @@
     video.style.display = "block";
   }
 
-  // Ways to play a channel, tried in order until one works.
   function buildSources(ch) {
     var list = [], hasHls = !!(window.Hls && Hls.isSupported());
     var native = !!video.canPlayType("application/vnd.apple.mpegurl");
@@ -93,6 +149,19 @@
     if (ch.yt) list.push({ kind: "yt", url: ch.yt });
     return list;
   }
+
+  // Phones block sound until the viewer touches the screen: start muted and offer a button.
+  function startPlayback() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function (e) {
+      if (e && e.name === "NotAllowedError") {
+        video.muted = true;
+        var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {});
+        unmuteBtn.style.display = "block";
+      }
+    });
+  }
+  function unmute() { video.muted = false; unmuteBtn.style.display = "none"; startPlayback(); }
 
   function play(i) {
     current = i;
@@ -108,12 +177,12 @@
     var ch = CHANNELS[current];
     stopAll();
     if (srcIdx >= sources.length) {
-      showStatus(ch.name + " — હાલ ઉપલબ્ધ નથી · not available right now");
+      showStatus(TOUCH ? T.notNowTouch : T.notNowTv);
       log("gave up " + ch.name);
       return;
     }
     var src = sources[srcIdx];
-    showStatus("લોડ થાય છે… Loading…");
+    showStatus(T.loading);
     log("try " + ch.name + " " + src.kind + " #" + srcIdx);
 
     if (src.kind === "hls") {
@@ -123,18 +192,16 @@
         log("hls error " + ch.name + " " + data.details + " fatal=" + data.fatal);
         if (data.fatal) failed(my);
       });
-      hls.on(Hls.Events.MANIFEST_PARSED, function () {
-        var p = video.play(); if (p && p.catch) p.catch(function () {});
-      });
+      hls.on(Hls.Events.MANIFEST_PARSED, startPlayback);
       hls.loadSource(src.url);
       hls.attachMedia(video);
     } else if (src.kind === "native") {
       video.src = src.url;
-      var p = video.play(); if (p && p.catch) p.catch(function () {});
+      startPlayback();
     } else {
       video.style.display = "none";
       yt.style.display = "block";
-      yt.src = "https://www.youtube.com/embed/live_stream?channel=" + src.url + "&autoplay=1&controls=0&rel=0";
+      yt.src = "https://www.youtube.com/embed/live_stream?channel=" + src.url + "&autoplay=1&controls=0&rel=0&hl=gu";
       showStatus("");
       return;
     }
@@ -146,9 +213,8 @@
   function failed(my) {
     if (my !== token) return;
     if (playedOk && revives < 3) {
-      // Stream was working and dropped: reconnect to the same link after a short pause.
       revives++; playedOk = false;
-      showStatus("ફરી જોડાય છે… Reconnecting…");
+      showStatus(T.reconnect);
       setTimeout(function () { if (my === token) startSource(); }, 3000);
       return;
     }
@@ -160,37 +226,94 @@
     playedOk = true; showStatus(""); clearTimeout(stallTimer);
     log("playing " + CHANNELS[current].name + " via " + (sources[srcIdx] ? sources[srcIdx].kind : "?"));
   });
-  video.addEventListener("waiting", function () { if (playedOk) showStatus("લોડ થાય છે… Loading…"); });
+  video.addEventListener("waiting", function () { if (playedOk) showStatus(T.loading); });
   video.addEventListener("error", function () {
     var s = sources[srcIdx];
     if (s && s.kind === "native") { log("native error " + (video.error && video.error.code)); failed(token); }
   });
 
+  function step(d) { play((current + d + CHANNELS.length) % CHANNELS.length); }
   function playNum(n) { var i = indexOfNum(n); if (i >= 0) play(i); }
 
-  // Magic Remote pointer: click a channel in the list to play it; click the picture to open the list.
-  gridEl.addEventListener("click", function (e) {
-    var el = e.target; while (el && el !== gridEl && !(el.id && el.id.indexOf("it") === 0)) el = el.parentNode;
-    if (el && el !== gridEl) { e.stopPropagation(); closeList(); play(parseInt(el.id.slice(2), 10)); }
-  });
-  document.addEventListener("click", function () { if (listOpen()) closeList(); else openList(); });
-
-  function step(d) { play((current + d + CHANNELS.length) % CHANNELS.length); }
-
-  // ---- Channel list overlay ----
+  // ---- Channel list ----
   function buildList() {
     var html = "";
-    for (var i = 0; i < CHANNELS.length; i++) {
-      html += "<div class='item' id='it" + i + "'><b>" + CHANNELS[i].num + "</b><span>" + CHANNELS[i].name + "<br><small>" + CHANNELS[i].local + "</small></span></div>";
+    for (var g = 0; g < GROUPS.length; g++) {
+      var items = "";
+      for (var i = 0; i < CHANNELS.length; i++) {
+        var c = CHANNELS[i];
+        if (c.num >= GROUPS[g].from && c.num <= GROUPS[g].to)
+          items += "<div class='item' id='it" + i + "' data-i='" + i + "'><b>" + c.num + "</b><span>" + esc(c.local) + "</span></div>";
+      }
+      if (items) html += "<div class='grp'><i style='background:" + GROUPS[g].color + "'></i>" + GROUPS[g].name + "</div><div class='grid'>" + items + "</div>";
     }
-    gridEl.innerHTML = html;
+    groupsEl.innerHTML = html;
   }
   function listOpen() { return listEl.style.display === "block"; }
-  function openList() { listSel = current; listEl.style.display = "block"; markSel(); }
+  function openList() { listSel = current; listEl.style.display = "block"; hideCtrl(); markSel(); }
   function closeList() { listEl.style.display = "none"; }
   function markSel() {
-    for (var i = 0; i < CHANNELS.length; i++) document.getElementById("it" + i).className = "item" + (i === listSel ? " sel" : "");
+    for (var i = 0; i < CHANNELS.length; i++) {
+      var el = $("it" + i); if (!el) continue;
+      el.className = "item" + (!TOUCH && i === listSel ? " sel" : "") + (i === current ? " now" : "");
+    }
+    var s = $("it" + listSel);
+    if (s && s.scrollIntoView && !TOUCH) s.scrollIntoView({ block: "nearest" });
   }
+  function moveSel(d) { listSel = (listSel + d + CHANNELS.length) % CHANNELS.length; markSel(); }
+  // Up / down: go to the nearest channel in the row above or below, as it appears on screen.
+  function moveVert(dir) {
+    var cur = $("it" + listSel); if (!cur) return;
+    var cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, best = -1, bestRow = null, bestDx = 1e9;
+    for (var i = 0; i < CHANNELS.length; i++) {
+      var el = $("it" + i); if (!el || i === listSel) continue;
+      var r = el.getBoundingClientRect(), dy = (r.top - cr.top) * dir;
+      if (dy < 5) continue;
+      if (bestRow === null || dy < bestRow - 5) { bestRow = dy; best = i; bestDx = Math.abs(r.left + r.width / 2 - cx); }
+      else if (Math.abs(dy - bestRow) <= 5) { var dx = Math.abs(r.left + r.width / 2 - cx); if (dx < bestDx) { best = i; bestDx = dx; } }
+    }
+    if (best >= 0) { listSel = best; markSel(); }
+  }
+
+  groupsEl.addEventListener("click", function (e) {
+    var el = e.target; while (el && el !== groupsEl && !el.getAttribute("data-i")) el = el.parentNode;
+    if (el && el !== groupsEl) { e.stopPropagation(); closeList(); play(parseInt(el.getAttribute("data-i"), 10)); }
+  });
+  $("close").addEventListener("click", function (e) { e.stopPropagation(); closeList(); });
+
+  // ---- Touch controls ----
+  function showCtrl() { if (!TOUCH) return; ctrl.style.display = "block"; showBanner(CHANNELS[current], 5000); clearTimeout(ctrlTimer); ctrlTimer = setTimeout(hideCtrl, 5000); }
+  function hideCtrl() { ctrl.style.display = "none"; }
+  function tap(id, fn) { $(id).addEventListener("click", function (e) { e.stopPropagation(); fn(); if (id !== "bList") showCtrl(); }); }
+  tap("bPrev", function () { step(-1); });
+  tap("bNext", function () { step(1); });
+  tap("bList", function () { openList(); });
+  tap("bFull", function () {
+    var d = document.documentElement;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+      else if (d.requestFullscreen) { d.requestFullscreen(); }
+      else if (d.webkitRequestFullscreen) { d.webkitRequestFullscreen(); }
+      else if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); }
+    } catch (e) {}
+  });
+  unmuteBtn.addEventListener("click", function (e) { e.stopPropagation(); unmute(); });
+
+  document.addEventListener("click", function () {
+    if (video.muted && unmuteBtn.style.display === "block") { unmute(); return; }
+    if (TOUCH) { if (!listOpen()) { if (ctrl.style.display === "block") hideCtrl(); else showCtrl(); } return; }
+    if (listOpen()) closeList(); else openList();   // TV pointer
+  });
+
+  // Swipe left / right on the picture to change channel.
+  var tx = null, ty = null;
+  document.addEventListener("touchstart", function (e) { if (listOpen()) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (tx === null || listOpen()) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   // ---- Number entry (1 or 2 digits) ----
   function pressDigit(d) {
@@ -216,17 +339,17 @@
   document.addEventListener("keydown", function (e) {
     var k = e.keyCode;
     log("key " + k);
+    if (video.muted && unmuteBtn.style.display === "block") { unmute(); e.preventDefault(); return; }
     if (k >= 48 && k <= 57) { pressDigit(String(k - 48)); e.preventDefault(); return; }
     if (k >= 96 && k <= 105) { pressDigit(String(k - 96)); e.preventDefault(); return; }
     if (listOpen() && k >= 403 && k <= 405) { closeList(); }
     if (listOpen()) {
-      if (k === 406) { closeList(); }
-      else if (k === 38) { listSel = (listSel - 3 + CHANNELS.length) % CHANNELS.length; markSel(); }
-      else if (k === 40) { listSel = (listSel + 3) % CHANNELS.length; markSel(); }
-      else if (k === 37) { listSel = (listSel - 1 + CHANNELS.length) % CHANNELS.length; markSel(); }
-      else if (k === 39) { listSel = (listSel + 1) % CHANNELS.length; markSel(); }
+      if (k === 406 || k === 461 || k === 8 || k === 27) { closeList(); }
+      else if (k === 38) { moveVert(-1); }
+      else if (k === 40) { moveVert(1); }
+      else if (k === 37) { moveSel(-1); }
+      else if (k === 39) { moveSel(1); }
       else if (k === 13) { closeList(); play(listSel); }
-      else if (k === 461 || k === 8 || k === 27) { closeList(); }
       else if (k === 33) { closeList(); step(1); }
       else if (k === 34) { closeList(); step(-1); }
       else return;
@@ -235,9 +358,9 @@
     if (k === 403) { playNum(1); }                   // Red: devotional
     else if (k === 404) { playNum(11); }             // Green: Gujarati news
     else if (k === 405) { playNum(19); }             // Yellow: Hindi news
-    else if (k === 406) { openList(); }              // Blue: channel list
-    else if (k === 33 || k === 38) { step(1); }      // CH+ / Up
-    else if (k === 34 || k === 40) { step(-1); }    // CH- / Down
+    else if (k === 406) { openList(); }              // Blue: list
+    else if (k === 33 || k === 38) { step(1); }      // P up / Up
+    else if (k === 34 || k === 40) { step(-1); }     // P down / Down
     else if (k === 13) { openList(); }               // OK
     else if (k === 37 || k === 39) { showBanner(CHANNELS[current]); }
     else return;
@@ -246,14 +369,14 @@
 
   // ---- Start: load the newest channel list, then resume the last channel ----
   function start() {
-    if (!window.CHANNELS || !CHANNELS.length) { showStatus("ચેનલ યાદી લોડ થઈ નથી · Could not load channels. Check internet."); setTimeout(function () { location.reload(); }, 30000); return; }
+    if (!window.CHANNELS || !CHANNELS.length) { showStatus(T.noList); setTimeout(function () { location.reload(); }, 30000); return; }
     buildList();
     var i = indexOfNum(parseInt(load("lastChannel"), 10));
-    log("start ua=" + navigator.userAgent);
+    log("start touch=" + TOUCH + " ua=" + navigator.userAgent);
     play(i >= 0 ? i : 0);
   }
   var sc = document.createElement("script");
-  sc.src = "channels.js?v=" + Date.now();   // always fetch the latest list
+  sc.src = "channels.js?v=" + Date.now();
   sc.onload = start;
   sc.onerror = start;
   document.body.appendChild(sc);

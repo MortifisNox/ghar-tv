@@ -1,4 +1,6 @@
 // Channel list. Edit this file to add, remove or reorder channels.
+// local: name shown on screen (Gujarati). name: English name, only for notes and logs.
+// group: 1 = ભક્તિ, 2 = ગુજરાતી સમાચાર, 3 = હિન્દી સમાચાર (set by number range in index.html).
 // num: number to press on the remote. stream: direct HLS link. backup: second HLS link (optional).
 // yt: official YouTube channel ID, used as last resort when it is live (optional).
 var CHANNELS = [
@@ -23,7 +25,7 @@ var CHANNELS = [
   { num: 17, name: "TV13 Gujarati",    local: "ટીવી13 ગુજરાતી",     stream: "https://live.wrencdn.in/wrencdn/hls/tv13_web/index.m3u8" },
   { num: 18, name: "CNBC Bajar",       local: "સીએનબીસી બજાર",     stream: "https://n18syndication.akamaized.net/bpk-tv/CNBC_Bazaar_NW18_MOB/output01/master.m3u8", yt: "UCuymYhTC78nLKDrA4z5FBSQ" },
   // Hindi news
-  { num: 19, name: "Aaj Tak HD",       local: "आज तक HD",          stream: "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8", yt: "UCt4t-jeY85JegMlZ-E5UWtA" },
-  { num: 20, name: "Aaj Tak",          local: "आज तक",             stream: "https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-791258/master.m3u8", yt: "UCt4t-jeY85JegMlZ-E5UWtA" },
-  { num: 21, name: "Zee News",         local: "ज़ी न्यूज़",            stream: "https://dknttpxmr0dwf.cloudfront.net/index_57.m3u8", yt: "UCIvaYmXn910QMdemBG3v1pQ" }
+  { num: 19, name: "Aaj Tak HD",       local: "આજ તક HD",           stream: "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8", yt: "UCt4t-jeY85JegMlZ-E5UWtA" },
+  { num: 20, name: "Aaj Tak",          local: "આજ તક",              stream: "https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-791258/master.m3u8", yt: "UCt4t-jeY85JegMlZ-E5UWtA" },
+  { num: 21, name: "Zee News",         local: "ઝી ન્યૂઝ",             stream: "https://dknttpxmr0dwf.cloudfront.net/index_57.m3u8", yt: "UCIvaYmXn910QMdemBG3v1pQ" }
 ];

@@ -10,8 +10,11 @@ A simple full-screen live TV page for an LG webOS TV browser: Gujarati news, Hin
 
 The page reopens on the last channel watched.
 
+## Phone
+Open the same address on a phone. Tap the picture for buttons (previous, list, next, bigger), tap a channel in the list, or swipe left/right to change channel. Phones start muted: tap once for sound.
+
 ## Changing channels
-Edit `channels.js` (on GitHub: open the file, click the pencil, commit). The TV picks up the new list the next time the page opens.
+All on-screen text is Gujarati. The name shown is `local` in `channels.js`. Edit `channels.js` (on GitHub: open the file, click the pencil, commit). The TV picks up the new list the next time the page opens.
 
 Each channel has `stream` (main link), and optional `backup` (second link) and `yt` (official YouTube channel ID, used only when it is live). If one link fails the page tries the next automatically.
 
