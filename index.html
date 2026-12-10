@@ -36,7 +36,7 @@
 <div id="digits"></div>
 <div id="status"></div>
 <div id="list"><h1>ચેનલ યાદી · Channels</h1><div id="grid"></div>
-  <div class="hint">Number = channel · ▲▼ / CH+ CH− = change · OK = play · Back = close list</div></div>
+  <div class="hint">Number = channel · P ▲▼ = change · OK = play · Back = close · <span style="color:#e74c3c">●</span> Bhakti <span style="color:#2ecc71">●</span> ગુજરાતી સમાચાર <span style="color:#f1c40f">●</span> हिंदी समाचार</div></div>
 <div id="debug"></div>
 
 <script src="hls.min.js"></script>
@@ -166,6 +166,15 @@
     if (s && s.kind === "native") { log("native error " + (video.error && video.error.code)); failed(token); }
   });
 
+  function playNum(n) { var i = indexOfNum(n); if (i >= 0) play(i); }
+
+  // Magic Remote pointer: click a channel in the list to play it; click the picture to open the list.
+  gridEl.addEventListener("click", function (e) {
+    var el = e.target; while (el && el !== gridEl && !(el.id && el.id.indexOf("it") === 0)) el = el.parentNode;
+    if (el && el !== gridEl) { e.stopPropagation(); closeList(); play(parseInt(el.id.slice(2), 10)); }
+  });
+  document.addEventListener("click", function () { if (listOpen()) closeList(); else openList(); });
+
   function step(d) { play((current + d + CHANNELS.length) % CHANNELS.length); }
 
   // ---- Channel list overlay ----
@@ -209,8 +218,10 @@
     log("key " + k);
     if (k >= 48 && k <= 57) { pressDigit(String(k - 48)); e.preventDefault(); return; }
     if (k >= 96 && k <= 105) { pressDigit(String(k - 96)); e.preventDefault(); return; }
+    if (listOpen() && k >= 403 && k <= 405) { closeList(); }
     if (listOpen()) {
-      if (k === 38) { listSel = (listSel - 3 + CHANNELS.length) % CHANNELS.length; markSel(); }
+      if (k === 406) { closeList(); }
+      else if (k === 38) { listSel = (listSel - 3 + CHANNELS.length) % CHANNELS.length; markSel(); }
       else if (k === 40) { listSel = (listSel + 3) % CHANNELS.length; markSel(); }
       else if (k === 37) { listSel = (listSel - 1 + CHANNELS.length) % CHANNELS.length; markSel(); }
       else if (k === 39) { listSel = (listSel + 1) % CHANNELS.length; markSel(); }
@@ -221,7 +232,11 @@
       else return;
       e.preventDefault(); return;
     }
-    if (k === 33 || k === 38) { step(1); }          // CH+ / Up
+    if (k === 403) { playNum(1); }                   // Red: devotional
+    else if (k === 404) { playNum(11); }             // Green: Gujarati news
+    else if (k === 405) { playNum(19); }             // Yellow: Hindi news
+    else if (k === 406) { openList(); }              // Blue: channel list
+    else if (k === 33 || k === 38) { step(1); }      // CH+ / Up
     else if (k === 34 || k === 40) { step(-1); }    // CH- / Down
     else if (k === 13) { openList(); }               // OK
     else if (k === 37 || k === 39) { showBanner(CHANNELS[current]); }
