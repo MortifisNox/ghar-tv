@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghar TV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans:wght@500;700&display=swap">
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000; color:#fff;
+    font-family:"Noto Sans","Noto Sans Gujarati","Noto Sans Devanagari",sans-serif; cursor:none; }
+  #video, #yt { position:fixed; left:0; top:0; width:100%; height:100%; border:0; background:#000; }
+  #yt { display:none; }
+  #banner { position:fixed; left:4vw; bottom:6vh; padding:2vh 3vw; background:rgba(0,0,0,.78);
+    border-left:1.2vw solid #f5a623; border-radius:1vw; font-size:5vh; font-weight:700; display:none; }
+  #banner .loc { font-size:3.6vh; font-weight:500; opacity:.85; margin-top:.5vh; }
+  #digits { position:fixed; right:4vw; top:5vh; padding:1vh 2.5vw; background:rgba(0,0,0,.8); border-radius:1vw;
+    font-size:9vh; font-weight:700; color:#f5a623; display:none; }
+  #status { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%); font-size:4.5vh; text-align:center;
+    background:rgba(0,0,0,.7); padding:2vh 3vw; border-radius:1vw; display:none; }
+  #list { position:fixed; inset:0; left:0; top:0; right:0; bottom:0; background:rgba(8,8,14,.94); display:none; padding:4vh 4vw; box-sizing:border-box; }
+  #list h1 { margin:0 0 2vh; font-size:4.5vh; color:#f5a623; }
+  #grid { display:flex; flex-wrap:wrap; }
+  .item { width:31%; margin:0 1% 1.4vh 0; padding:1vh 1vw; box-sizing:border-box; border-radius:.8vw; font-size:3.2vh;
+    background:rgba(255,255,255,.07); display:flex; align-items:center; }
+  .item b { color:#f5a623; width:3.2em; display:inline-block; }
+  .item.sel { background:#f5a623; color:#000; }
+  .item.sel b { color:#000; }
+  #list .hint { position:absolute; bottom:3vh; left:4vw; font-size:2.8vh; opacity:.7; }
+  #debug { position:fixed; right:1vw; bottom:1vh; font-size:1.8vh; opacity:.55; font-family:monospace; display:none; }
+</style>
+</head>
+<body>
+<video id="video" autoplay playsinline></video>
+<iframe id="yt" allow="autoplay; fullscreen"></iframe>
+<div id="banner"></div>
+<div id="digits"></div>
+<div id="status"></div>
+<div id="list"><h1>ચેનલ યાદી · Channels</h1><div id="grid"></div>
+  <div class="hint">Number = channel · ▲▼ / CH+ CH− = change · OK = play · Back = close list</div></div>
+<div id="debug"></div>
+
+<script src="hls.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DEBUG = /[?&]debug/.test(location.search);
+  var video = document.getElementById("video");
+  var yt = document.getElementById("yt");
+  var banner = document.getElementById("banner");
+  var digitsEl = document.getElementById("digits");
+  var statusEl = document.getElementById("status");
+  var listEl = document.getElementById("list");
+  var gridEl = document.getElementById("grid");
+  var debugEl = document.getElementById("debug");
+
+  var hls = null, current = 0, listSel = 0, digitBuf = "", digitTimer = null, bannerTimer = null, stallTimer = null;
+  var sources = [], srcIdx = 0, playedOk = false, revives = 0, token = 0;
+
+  function log(msg) {
+    if (!DEBUG) return;
+    debugEl.style.display = "block";
+    debugEl.textContent = msg;
+    try { var x = new XMLHttpRequest(); x.open("POST", "/log", true); x.send(String(msg)); } catch (e) {}
+  }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function indexOfNum(n) { for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].num === n) return i; return -1; }
+
+  function showBanner(ch, ms) {
+    banner.innerHTML = "<div>" + ch.num + " · " + ch.name + "</div><div class='loc'>" + ch.local + "</div>";
+    banner.style.display = "block";
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { banner.style.display = "none"; }, ms || 4000);
+  }
+  function showStatus(text) { statusEl.textContent = text; statusEl.style.display = text ? "block" : "none"; }
+
+  function stopAll() {
+    clearTimeout(stallTimer);
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) {}
+    yt.style.display = "none";
+    if (yt.src !== "about:blank") yt.src = "about:blank";
+    video.style.display = "block";
+  }
+
+  // Ways to play a channel, tried in order until one works.
+  function buildSources(ch) {
+    var list = [], hasHls = !!(window.Hls && Hls.isSupported());
+    var native = !!video.canPlayType("application/vnd.apple.mpegurl");
+    var links = [ch.stream]; if (ch.backup) links.push(ch.backup);
+    for (var i = 0; i < links.length; i++) if (hasHls) list.push({ kind: "hls", url: links[i] });
+    for (var j = 0; j < links.length; j++) if (native) list.push({ kind: "native", url: links[j] });
+    if (ch.yt) list.push({ kind: "yt", url: ch.yt });
+    return list;
+  }
+
+  function play(i) {
+    current = i;
+    var ch = CHANNELS[i];
+    store("lastChannel", String(ch.num));
+    sources = buildSources(ch); srcIdx = 0; playedOk = false; revives = 0;
+    showBanner(ch);
+    startSource();
+  }
+
+  function startSource() {
+    var my = ++token;
+    var ch = CHANNELS[current];
+    stopAll();
+    if (srcIdx >= sources.length) {
+      showStatus(ch.name + " — હાલ ઉપલબ્ધ નથી · not available right now");
+      log("gave up " + ch.name);
+      return;
+    }
+    var src = sources[srcIdx];
+    showStatus("લોડ થાય છે… Loading…");
+    log("try " + ch.name + " " + src.kind + " #" + srcIdx);
+
+    if (src.kind === "hls") {
+      hls = new Hls({ maxBufferLength: 20, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 3, fragLoadingMaxRetry: 4 });
+      hls.on(Hls.Events.ERROR, function (ev, data) {
+        if (my !== token) return;
+        log("hls error " + ch.name + " " + data.details + " fatal=" + data.fatal);
+        if (data.fatal) failed(my);
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, function () {
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+      hls.loadSource(src.url);
+      hls.attachMedia(video);
+    } else if (src.kind === "native") {
+      video.src = src.url;
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+    } else {
+      video.style.display = "none";
+      yt.style.display = "block";
+      yt.src = "https://www.youtube.com/embed/live_stream?channel=" + src.url + "&autoplay=1&controls=0&rel=0";
+      showStatus("");
+      return;
+    }
+    stallTimer = setTimeout(function () {
+      if (my === token && !playedOk) { log("timeout " + ch.name); failed(my); }
+    }, 15000);
+  }
+
+  function failed(my) {
+    if (my !== token) return;
+    if (playedOk && revives < 3) {
+      // Stream was working and dropped: reconnect to the same link after a short pause.
+      revives++; playedOk = false;
+      showStatus("ફરી જોડાય છે… Reconnecting…");
+      setTimeout(function () { if (my === token) startSource(); }, 3000);
+      return;
+    }
+    srcIdx++;
+    startSource();
+  }
+
+  video.addEventListener("playing", function () {
+    playedOk = true; showStatus(""); clearTimeout(stallTimer);
+    log("playing " + CHANNELS[current].name + " via " + (sources[srcIdx] ? sources[srcIdx].kind : "?"));
+  });
+  video.addEventListener("waiting", function () { if (playedOk) showStatus("લોડ થાય છે… Loading…"); });
+  video.addEventListener("error", function () {
+    var s = sources[srcIdx];
+    if (s && s.kind === "native") { log("native error " + (video.error && video.error.code)); failed(token); }
+  });
+
+  function step(d) { play((current + d + CHANNELS.length) % CHANNELS.length); }
+
+  // ---- Channel list overlay ----
+  function buildList() {
+    var html = "";
+    for (var i = 0; i < CHANNELS.length; i++) {
+      html += "<div class='item' id='it" + i + "'><b>" + CHANNELS[i].num + "</b><span>" + CHANNELS[i].name + "<br><small>" + CHANNELS[i].local + "</small></span></div>";
+    }
+    gridEl.innerHTML = html;
+  }
+  function listOpen() { return listEl.style.display === "block"; }
+  function openList() { listSel = current; listEl.style.display = "block"; markSel(); }
+  function closeList() { listEl.style.display = "none"; }
+  function markSel() {
+    for (var i = 0; i < CHANNELS.length; i++) document.getElementById("it" + i).className = "item" + (i === listSel ? " sel" : "");
+  }
+
+  // ---- Number entry (1 or 2 digits) ----
+  function pressDigit(d) {
+    digitBuf += d;
+    digitsEl.textContent = digitBuf;
+    digitsEl.style.display = "block";
+    clearTimeout(digitTimer);
+    var n = parseInt(digitBuf, 10), canGrow = false;
+    for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].num > n && String(CHANNELS[i].num).indexOf(digitBuf) === 0) canGrow = true;
+    if (digitBuf.length >= 2 || !canGrow) commitDigits();
+    else digitTimer = setTimeout(commitDigits, 1600);
+  }
+  function commitDigits() {
+    clearTimeout(digitTimer);
+    var n = parseInt(digitBuf, 10);
+    digitBuf = "";
+    digitsEl.style.display = "none";
+    var i = indexOfNum(n);
+    if (i >= 0) { closeList(); play(i); } else log("no channel " + n);
+  }
+
+  // ---- Remote keys ----
+  document.addEventListener("keydown", function (e) {
+    var k = e.keyCode;
+    log("key " + k);
+    if (k >= 48 && k <= 57) { pressDigit(String(k - 48)); e.preventDefault(); return; }
+    if (k >= 96 && k <= 105) { pressDigit(String(k - 96)); e.preventDefault(); return; }
+    if (listOpen()) {
+      if (k === 38) { listSel = (listSel - 3 + CHANNELS.length) % CHANNELS.length; markSel(); }
+      else if (k === 40) { listSel = (listSel + 3) % CHANNELS.length; markSel(); }
+      else if (k === 37) { listSel = (listSel - 1 + CHANNELS.length) % CHANNELS.length; markSel(); }
+      else if (k === 39) { listSel = (listSel + 1) % CHANNELS.length; markSel(); }
+      else if (k === 13) { closeList(); play(listSel); }
+      else if (k === 461 || k === 8 || k === 27) { closeList(); }
+      else if (k === 33) { closeList(); step(1); }
+      else if (k === 34) { closeList(); step(-1); }
+      else return;
+      e.preventDefault(); return;
+    }
+    if (k === 33 || k === 38) { step(1); }          // CH+ / Up
+    else if (k === 34 || k === 40) { step(-1); }    // CH- / Down
+    else if (k === 13) { openList(); }               // OK
+    else if (k === 37 || k === 39) { showBanner(CHANNELS[current]); }
+    else return;
+    e.preventDefault();
+  });
+
+  // ---- Start: load the newest channel list, then resume the last channel ----
+  function start() {
+    if (!window.CHANNELS || !CHANNELS.length) { showStatus("ચેનલ યાદી લોડ થઈ નથી · Could not load channels. Check internet."); setTimeout(function () { location.reload(); }, 30000); return; }
+    buildList();
+    var i = indexOfNum(parseInt(load("lastChannel"), 10));
+    log("start ua=" + navigator.userAgent);
+    play(i >= 0 ? i : 0);
+  }
+  var sc = document.createElement("script");
+  sc.src = "channels.js?v=" + Date.now();   // always fetch the latest list
+  sc.onload = start;
+  sc.onerror = start;
+  document.body.appendChild(sc);
+})();
+</script>
+</body>
+</html>
